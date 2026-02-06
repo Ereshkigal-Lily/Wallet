@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.TokenMetadataMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.entity.po.TokenMetadata">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="contract_address" property="contractAddress" jdbcType="VARCHAR"/>
+        <result column="symbol" property="symbol" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="decimals" property="decimals" jdbcType="INTEGER"/>
+        <result column="logo_url" property="logoUrl" jdbcType="VARCHAR"/>
+        <result column="coingecko_id" property="coingeckoId" jdbcType="VARCHAR"/>
+        <result column="current_price_usd" property="currentPriceUsd" jdbcType="DECIMAL"/>
+        <result column="price_change_24h" property="priceChange24h" jdbcType="DECIMAL"/>
+        <result column="market_cap" property="marketCap" jdbcType="DECIMAL"/>
+        <result column="volume_24h" property="volume24h" jdbcType="DECIMAL"/>
+        <result column="is_hot" property="isHot" jdbcType="INTEGER"/>
+        <result column="display_order" property="displayOrder" jdbcType="INTEGER"/>
+        <result column="price_updated_time" property="priceUpdatedTime" jdbcType="TIMESTAMP"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, chain_type, contract_address, symbol, name, decimals, logo_url, coingecko_id,
+        current_price_usd, price_change_24h, market_cap, volume_24h, is_hot, display_order,
+        price_updated_time, created_time, updated_time
+    </sql>
+
+    <!-- 查询热门代币 -->
+    <select id="selectHotTokens" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM token_metadata
+        WHERE is_hot = 1
+        <if test="chainType != null and chainType != ''">
+            AND chain_type = #{chainType}
+        </if>
+        ORDER BY display_order ASC, id ASC
+    </select>
+
+    <!-- 根据链类型和合约地址查询 -->
+    <select id="selectByChainAndContract" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM token_metadata
+        WHERE chain_type = #{chainType}
+        <choose>
+            <when test="contractAddress == null or contractAddress == ''">
+                AND contract_address IS NULL
+            </when>
+            <otherwise>
+                AND contract_address = #{contractAddress}
+            </otherwise>
+        </choose>
+        LIMIT 1
+    </select>
+
+    <!-- 根据 CoinGecko ID 查询 -->
+    <select id="selectByCoingeckoId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM token_metadata
+        WHERE coingecko_id = #{coingeckoId}
+        LIMIT 1
+    </select>
+
+    <!-- 搜索代币 -->
+    <select id="searchTokens" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM token_metadata
+        WHERE (symbol LIKE CONCAT('%', #{keyword}, '%')
+        OR name LIKE CONCAT('%', #{keyword}, '%')
+        OR contract_address LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY is_hot DESC, display_order ASC
+        LIMIT 50
+    </select>
+
+    <!-- 批量更新价格信息 -->
+    <update id="batchUpdatePrice">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE token_metadata
+            SET current_price_usd = #{item.currentPriceUsd},
+                price_change_24h = #{item.priceChange24h},
+                market_cap = #{item.marketCap},
+                volume_24h = #{item.volume24h},
+                price_updated_time = NOW(),
+                updated_time = NOW()
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+</mapper>
+

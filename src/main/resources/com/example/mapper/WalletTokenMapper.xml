@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.WalletTokenMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.WalletToken">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="wallet_id" property="walletId" jdbcType="BIGINT"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="token_contract_address" property="tokenContractAddress" jdbcType="VARCHAR"/>
+        <result column="token_symbol" property="tokenSymbol" jdbcType="VARCHAR"/>
+        <result column="token_name" property="tokenName" jdbcType="VARCHAR"/>
+        <result column="decimals" property="decimals" jdbcType="INTEGER"/>
+        <result column="logo_url" property="logoUrl" jdbcType="VARCHAR"/>
+        <result column="is_visible" property="isVisible" jdbcType="INTEGER"/>
+        <result column="sort_order" property="sortOrder" jdbcType="INTEGER"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, wallet_id, chain_type, token_contract_address, token_symbol, token_name, 
+        decimals, logo_url, is_visible, sort_order, created_time, updated_time
+    </sql>
+
+    <!-- 动态查询条件 -->
+    <sql id="base_condition_field">
+        <if test="query.id != null">
+            and id = #{query.id}
+        </if>
+        <if test="query.walletId != null">
+            and wallet_id = #{query.walletId}
+        </if>
+        <if test="query.chainType != null and query.chainType != ''">
+            and chain_type = #{query.chainType}
+        </if>
+        <if test="query.tokenContractAddress != null and query.tokenContractAddress != ''">
+            and token_contract_address = #{query.tokenContractAddress}
+        </if>
+        <if test="query.tokenSymbol != null and query.tokenSymbol != ''">
+            and token_symbol = #{query.tokenSymbol}
+        </if>
+        <if test="query.tokenName != null and query.tokenName != ''">
+            and token_name like concat('%', #{query.tokenName}, '%')
+        </if>
+        <if test="query.isVisible != null">
+            and is_visible = #{query.isVisible}
+        </if>
+        <if test="query.createdTimeStart != null">
+            and created_time &gt;= #{query.createdTimeStart}
+        </if>
+        <if test="query.createdTimeEnd != null">
+            and created_time &lt;= #{query.createdTimeEnd}
+        </if>
+    </sql>
+
+    <!-- 根据钱包ID查询可见的Token列表 -->
+    <select id="selectVisibleByWalletId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_token
+        WHERE wallet_id = #{walletId}
+        AND is_visible = 1
+        ORDER BY sort_order, id
+    </select>
+
+    <!-- 根据钱包ID和链类型查询Token列表 -->
+    <select id="selectByWalletIdAndChainType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_token
+        WHERE wallet_id = #{walletId}
+        AND chain_type = #{chainType}
+        AND is_visible = 1
+        ORDER BY sort_order, id
+    </select>
+
+    <!-- 检查Token是否已存在 -->
+    <select id="selectByWalletAndContract" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_token
+        WHERE wallet_id = #{walletId}
+        AND chain_type = #{chainType}
+        AND token_contract_address = #{tokenContractAddress}
+        LIMIT 1
+    </select>
+
+</mapper>
+

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.WalletTokenMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.WalletToken">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="wallet_id" property="walletId" jdbcType="BIGINT"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="token_contract_address" property="tokenContractAddress" jdbcType="VARCHAR"/>
+        <result column="token_symbol" property="tokenSymbol" jdbcType="VARCHAR"/>
+        <result column="token_name" property="tokenName" jdbcType="VARCHAR"/>
+        <result column="decimals" property="decimals" jdbcType="INTEGER"/>
+        <result column="logo_url" property="logoUrl" jdbcType="VARCHAR"/>
+        <result column="is_visible" property="isVisible" jdbcType="INTEGER"/>
+        <result column="sort_order" property="sortOrder" jdbcType="INTEGER"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, wallet_id, chain_type, token_contract_address, token_symbol, token_name,
+        decimals, logo_url, is_visible, sort_order, created_time, updated_time
+    </sql>
+
+    <!-- 根据钱包ID查询可见的Token列表 -->
+    <select id="selectVisibleByWalletId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_token
+        WHERE wallet_id = #{walletId}
+        AND is_visible = 1
+        ORDER BY sort_order ASC, created_time DESC
+    </select>
+
+    <!-- 根据钱包ID和链类型查询Token列表 -->
+    <select id="selectByWalletIdAndChainType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_token
+        WHERE wallet_id = #{walletId}
+        AND chain_type = #{chainType}
+        ORDER BY sort_order ASC, created_time DESC
+    </select>
+
+    <!-- 检查Token是否已存在 -->
+    <select id="selectByWalletAndContract" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_token
+        WHERE wallet_id = #{walletId}
+        AND chain_type = #{chainType}
+        AND token_contract_address = #{tokenContractAddress}
+        LIMIT 1
+    </select>
+
+    <!-- 动态插入Token -->
+    <insert id="insertToken" parameterType="com.example.entity.po.WalletToken"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO wallet_token
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="walletId != null">
+                wallet_id,
+            </if>
+            <if test="chainType != null and chainType != ''">
+                chain_type,
+            </if>
+            <if test="tokenContractAddress != null and tokenContractAddress != ''">
+                token_contract_address,
+            </if>
+            <if test="tokenSymbol != null and tokenSymbol != ''">
+                token_symbol,
+            </if>
+            <if test="tokenName != null and tokenName != ''">
+                token_name,
+            </if>
+            <if test="decimals != null">
+                decimals,
+            </if>
+            <if test="logoUrl != null and logoUrl != ''">
+                logo_url,
+            </if>
+            <if test="isVisible != null">
+                is_visible,
+            </if>
+            <if test="sortOrder != null">
+                sort_order,
+            </if>
+            <if test="createdTime != null">
+                created_time,
+            </if>
+            <if test="updatedTime != null">
+                updated_time,
+            </if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="walletId != null">
+                #{walletId},
+            </if>
+            <if test="chainType != null and chainType != ''">
+                #{chainType},
+            </if>
+            <if test="tokenContractAddress != null and tokenContractAddress != ''">
+                #{tokenContractAddress},
+            </if>
+            <if test="tokenSymbol != null and tokenSymbol != ''">
+                #{tokenSymbol},
+            </if>
+            <if test="tokenName != null and tokenName != ''">
+                #{tokenName},
+            </if>
+            <if test="decimals != null">
+                #{decimals},
+            </if>
+            <if test="logoUrl != null and logoUrl != ''">
+                #{logoUrl},
+            </if>
+            <if test="isVisible != null">
+                #{isVisible},
+            </if>
+            <if test="sortOrder != null">
+                #{sortOrder},
+            </if>
+            <if test="createdTime != null">
+                #{createdTime},
+            </if>
+            <if test="updatedTime != null">
+                #{updatedTime},
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 更新Token可见性 -->
+    <update id="updateVisibility">
+        UPDATE wallet_token
+        SET is_visible = #{isVisible},
+            updated_time = #{updatedTime}
+        WHERE id = #{tokenId}
+        AND wallet_id = #{walletId}
+    </update>
+
+</mapper>
+

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.WalletMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.Wallet">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="wallet_name" property="walletName" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="wallet_type" property="walletType" jdbcType="VARCHAR"/>
+        <result column="is_default" property="isDefault" jdbcType="INTEGER"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, user_id, wallet_name, address, chain_type, wallet_type, 
+        is_default, status, created_time, updated_time
+    </sql>
+
+    <!-- 动态查询条件 -->
+    <sql id="base_condition_field">
+        <if test="query.id != null">
+            and id = #{query.id}
+        </if>
+        <if test="query.userId != null">
+            and user_id = #{query.userId}
+        </if>
+        <if test="query.walletName != null and query.walletName != ''">
+            and wallet_name like concat('%', #{query.walletName}, '%')
+        </if>
+        <if test="query.address != null and query.address != ''">
+            and address = #{query.address}
+        </if>
+        <if test="query.chainType != null and query.chainType != ''">
+            and chain_type = #{query.chainType}
+        </if>
+        <if test="query.walletType != null and query.walletType != ''">
+            and wallet_type = #{query.walletType}
+        </if>
+        <if test="query.isDefault != null">
+            and is_default = #{query.isDefault}
+        </if>
+        <if test="query.status != null">
+            and status = #{query.status}
+        </if>
+        <if test="query.createdTimeStart != null">
+            and created_time &gt;= #{query.createdTimeStart}
+        </if>
+        <if test="query.createdTimeEnd != null">
+            and created_time &lt;= #{query.createdTimeEnd}
+        </if>
+        <if test="query.updatedTimeStart != null">
+            and updated_time &gt;= #{query.updatedTimeStart}
+        </if>
+        <if test="query.updatedTimeEnd != null">
+            and updated_time &lt;= #{query.updatedTimeEnd}
+        </if>
+    </sql>
+
+    <!-- 动态插入钱包 -->
+    <insert id="insertWallet" parameterType="com.example.entity.po.Wallet" 
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO wallet
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="walletName != null and walletName != ''">
+                wallet_name,
+            </if>
+            <if test="address != null and address != ''">
+                address,
+            </if>
+            <if test="chainType != null and chainType != ''">
+                chain_type,
+            </if>
+            <if test="walletType != null and walletType != ''">
+                wallet_type,
+            </if>
+            <if test="isDefault != null">
+                is_default,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+            <if test="createdTime != null">
+                created_time,
+            </if>
+            <if test="updatedTime != null">
+                updated_time,
+            </if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">
+                #{userId},
+            </if>
+            <if test="walletName != null and walletName != ''">
+                #{walletName},
+            </if>
+            <if test="address != null and address != ''">
+                #{address},
+            </if>
+            <if test="chainType != null and chainType != ''">
+                #{chainType},
+            </if>
+            <if test="walletType != null and walletType != ''">
+                #{walletType},
+            </if>
+            <if test="isDefault != null">
+                #{isDefault},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="createdTime != null">
+                #{createdTime},
+            </if>
+            <if test="updatedTime != null">
+                #{updatedTime},
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 根据用户ID查询钱包列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet
+        WHERE user_id = #{userId}
+        AND status = 1
+        ORDER BY is_default DESC, created_time DESC
+    </select>
+
+    <!-- 根据用户ID和钱包ID查询钱包 -->
+    <select id="selectByUserIdAndWalletId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet
+        WHERE user_id = #{userId}
+        AND id = #{walletId}
+        AND status = 1
+        LIMIT 1
+    </select>
+
+    <!-- 将用户的所有钱包设为非默认 -->
+    <update id="updateAllNonDefaultByUserId">
+        UPDATE wallet
+        SET is_default = 0,
+            updated_time = NOW()
+        WHERE user_id = #{userId}
+        AND status = 1
+    </update>
+
+    <!-- 将指定钱包设为默认 -->
+    <update id="updateIsDefaultById">
+        UPDATE wallet
+        SET is_default = #{isDefault},
+            updated_time = #{updatedTime}
+        WHERE id = #{walletId}
+        AND status = 1
+    </update>
+
+    <!-- 更新钱包状态 -->
+    <update id="updateStatusById">
+        UPDATE wallet
+        SET status = #{status},
+            updated_time = #{updatedTime}
+        WHERE id = #{walletId}
+    </update>
+
+    <!-- 查询用户的第一个非删除钱包 -->
+    <select id="selectFirstActiveWalletByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet
+        WHERE user_id = #{userId}
+        AND status = 1
+        ORDER BY created_time ASC
+        LIMIT 1
+    </select>
+
+</mapper>

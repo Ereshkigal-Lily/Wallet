@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.TransactionMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.Transaction">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="wallet_id" property="walletId" jdbcType="BIGINT"/>
+        <result column="tx_hash" property="txHash" jdbcType="VARCHAR"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="from_address" property="fromAddress" jdbcType="VARCHAR"/>
+        <result column="to_address" property="toAddress" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="VARCHAR"/>
+        <result column="token_symbol" property="tokenSymbol" jdbcType="VARCHAR"/>
+        <result column="token_contract_address" property="tokenContractAddress" jdbcType="VARCHAR"/>
+        <result column="gas_price" property="gasPrice" jdbcType="VARCHAR"/>
+        <result column="gas_limit" property="gasLimit" jdbcType="VARCHAR"/>
+        <result column="gas_used" property="gasUsed" jdbcType="VARCHAR"/>
+        <result column="fee" property="fee" jdbcType="VARCHAR"/>
+        <result column="nonce" property="nonce" jdbcType="BIGINT"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="block_number" property="blockNumber" jdbcType="BIGINT"/>
+        <result column="block_timestamp" property="blockTimestamp" jdbcType="TIMESTAMP"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, wallet_id, tx_hash, chain_type, from_address, to_address, amount,
+        token_symbol, token_contract_address, gas_price, gas_limit, gas_used, fee,
+        nonce, status, block_number, block_timestamp, created_time, updated_time
+    </sql>
+
+    <!-- 根据钱包ID查询交易列表 -->
+    <select id="selectByWalletId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM transaction
+        WHERE wallet_id = #{walletId}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 根据交易哈希查询 -->
+    <select id="selectByTxHash" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM transaction
+        WHERE tx_hash = #{txHash}
+        LIMIT 1
+    </select>
+
+    <!-- 根据用户ID查询交易列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT t.*
+        FROM transaction t
+        INNER JOIN wallet w ON t.wallet_id = w.id
+        WHERE w.user_id = #{userId}
+        ORDER BY t.created_time DESC
+    </select>
+
+    <!-- 动态插入交易记录 -->
+    <insert id="insertTransaction" parameterType="com.example.entity.po.Transaction"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO transaction
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="walletId != null">
+                wallet_id,
+            </if>
+            <if test="txHash != null and txHash != ''">
+                tx_hash,
+            </if>
+            <if test="chainType != null and chainType != ''">
+                chain_type,
+            </if>
+            <if test="fromAddress != null and fromAddress != ''">
+                from_address,
+            </if>
+            <if test="toAddress != null and toAddress != ''">
+                to_address,
+            </if>
+            <if test="amount != null and amount != ''">
+                amount,
+            </if>
+            <if test="tokenSymbol != null and tokenSymbol != ''">
+                token_symbol,
+            </if>
+            <if test="tokenContractAddress != null and tokenContractAddress != ''">
+                token_contract_address,
+            </if>
+            <if test="gasPrice != null and gasPrice != ''">
+                gas_price,
+            </if>
+            <if test="gasLimit != null and gasLimit != ''">
+                gas_limit,
+            </if>
+            <if test="gasUsed != null and gasUsed != ''">
+                gas_used,
+            </if>
+            <if test="fee != null and fee != ''">
+                fee,
+            </if>
+            <if test="nonce != null">
+                nonce,
+            </if>
+            <if test="status != null and status != ''">
+                status,
+            </if>
+            <if test="blockNumber != null">
+                block_number,
+            </if>
+            <if test="blockTimestamp != null">
+                block_timestamp,
+            </if>
+            <if test="createdTime != null">
+                created_time,
+            </if>
+            <if test="updatedTime != null">
+                updated_time,
+            </if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="walletId != null">
+                #{walletId},
+            </if>
+            <if test="txHash != null and txHash != ''">
+                #{txHash},
+            </if>
+            <if test="chainType != null and chainType != ''">
+                #{chainType},
+            </if>
+            <if test="fromAddress != null and fromAddress != ''">
+                #{fromAddress},
+            </if>
+            <if test="toAddress != null and toAddress != ''">
+                #{toAddress},
+            </if>
+            <if test="amount != null and amount != ''">
+                #{amount},
+            </if>
+            <if test="tokenSymbol != null and tokenSymbol != ''">
+                #{tokenSymbol},
+            </if>
+            <if test="tokenContractAddress != null and tokenContractAddress != ''">
+                #{tokenContractAddress},
+            </if>
+            <if test="gasPrice != null and gasPrice != ''">
+                #{gasPrice},
+            </if>
+            <if test="gasLimit != null and gasLimit != ''">
+                #{gasLimit},
+            </if>
+            <if test="gasUsed != null and gasUsed != ''">
+                #{gasUsed},
+            </if>
+            <if test="fee != null and fee != ''">
+                #{fee},
+            </if>
+            <if test="nonce != null">
+                #{nonce},
+            </if>
+            <if test="status != null and status != ''">
+                #{status},
+            </if>
+            <if test="blockNumber != null">
+                #{blockNumber},
+            </if>
+            <if test="blockTimestamp != null">
+                #{blockTimestamp},
+            </if>
+            <if test="createdTime != null">
+                #{createdTime},
+            </if>
+            <if test="updatedTime != null">
+                #{updatedTime},
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 更新交易状态 -->
+    <update id="updateTransactionStatus">
+        UPDATE transaction
+        SET status = #{status},
+            <if test="gasUsed != null and gasUsed != ''">
+                gas_used = #{gasUsed},
+            </if>
+            <if test="fee != null and fee != ''">
+                fee = #{fee},
+            </if>
+            <if test="blockNumber != null">
+                block_number = #{blockNumber},
+            </if>
+            <if test="blockTimestamp != null">
+                block_timestamp = #{blockTimestamp},
+            </if>
+            updated_time = #{updatedTime}
+        WHERE tx_hash = #{txHash}
+    </update>
+
+</mapper>
+

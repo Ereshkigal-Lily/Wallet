@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.UserWalletAddressMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.entity.po.UserWalletAddress">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="label" property="label" jdbcType="VARCHAR"/>
+        <result column="is_watching" property="isWatching" jdbcType="INTEGER"/>
+        <result column="last_scan_block" property="lastScanBlock" jdbcType="BIGINT"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, address, chain_type, label, is_watching, last_scan_block,
+        created_time, updated_time
+    </sql>
+
+    <!-- 根据地址和链类型查询 -->
+    <select id="selectByAddressAndChain" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user_wallet_address
+        WHERE address = #{address}
+        AND chain_type = #{chainType}
+        LIMIT 1
+    </select>
+
+    <!-- 查询所有正在监听的地址 -->
+    <select id="selectWatchingAddresses" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user_wallet_address
+        WHERE is_watching = 1
+        <if test="chainType != null and chainType != ''">
+            AND chain_type = #{chainType}
+        </if>
+        ORDER BY id ASC
+    </select>
+
+    <!-- 根据用户ID查询地址列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user_wallet_address
+        WHERE user_id = #{userId}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 更新最后扫描区块 -->
+    <update id="updateLastScanBlock">
+        UPDATE user_wallet_address
+        SET last_scan_block = #{lastScanBlock},
+            updated_time = NOW()
+        WHERE address = #{address}
+        AND chain_type = #{chainType}
+    </update>
+
+</mapper>
+

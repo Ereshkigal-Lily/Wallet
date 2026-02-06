@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.TransactionMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.Transaction">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="wallet_id" property="walletId" jdbcType="BIGINT"/>
+        <result column="from_address" property="fromAddress" jdbcType="VARCHAR"/>
+        <result column="to_address" property="toAddress" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DECIMAL"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="tx_hash" property="txHash" jdbcType="VARCHAR"/>
+        <result column="tx_type" property="txType" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="gas_price" property="gasPrice" jdbcType="BIGINT"/>
+        <result column="gas_used" property="gasUsed" jdbcType="BIGINT"/>
+        <result column="block_number" property="blockNumber" jdbcType="BIGINT"/>
+        <result column="token_contract_address" property="tokenContractAddress" jdbcType="VARCHAR"/>
+        <result column="token_symbol" property="tokenSymbol" jdbcType="VARCHAR"/>
+        <result column="token_decimals" property="tokenDecimals" jdbcType="INTEGER"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="confirmed_time" property="confirmedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, user_id, wallet_id, from_address, to_address, amount, chain_type, 
+        tx_hash, tx_type, status, gas_price, gas_used, block_number, 
+        token_contract_address, token_symbol, token_decimals, created_time, confirmed_time
+    </sql>
+
+    <!-- 动态查询条件 -->
+    <sql id="base_condition_field">
+        <if test="query.id != null">
+            and id = #{query.id}
+        </if>
+        <if test="query.userId != null">
+            and user_id = #{query.userId}
+        </if>
+        <if test="query.walletId != null">
+            and wallet_id = #{query.walletId}
+        </if>
+        <if test="query.txHash != null and query.txHash != ''">
+            and tx_hash = #{query.txHash}
+        </if>
+        <if test="query.chainType != null and query.chainType != ''">
+            and chain_type = #{query.chainType}
+        </if>
+        <if test="query.fromAddress != null and query.fromAddress != ''">
+            and from_address = #{query.fromAddress}
+        </if>
+        <if test="query.toAddress != null and query.toAddress != ''">
+            and to_address = #{query.toAddress}
+        </if>
+        <if test="query.txType != null and query.txType != ''">
+            and tx_type = #{query.txType}
+        </if>
+        <if test="query.status != null">
+            and status = #{query.status}
+        </if>
+        <if test="query.tokenSymbol != null and query.tokenSymbol != ''">
+            and token_symbol = #{query.tokenSymbol}
+        </if>
+        <if test="query.tokenContractAddress != null and query.tokenContractAddress != ''">
+            and token_contract_address = #{query.tokenContractAddress}
+        </if>
+        <if test="query.blockNumber != null">
+            and block_number = #{query.blockNumber}
+        </if>
+        <if test="query.createdTimeStart != null">
+            and created_time &gt;= #{query.createdTimeStart}
+        </if>
+        <if test="query.createdTimeEnd != null">
+            and created_time &lt;= #{query.createdTimeEnd}
+        </if>
+        <if test="query.confirmedTimeStart != null">
+            and confirmed_time &gt;= #{query.confirmedTimeStart}
+        </if>
+        <if test="query.confirmedTimeEnd != null">
+            and confirmed_time &lt;= #{query.confirmedTimeEnd}
+        </if>
+    </sql>
+
+    <!-- 根据钱包ID查询交易列表 -->
+    <select id="selectByWalletId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM transaction
+        WHERE wallet_id = #{walletId}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 根据交易哈希查询交易 -->
+    <select id="selectByTxHash" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM transaction
+        WHERE tx_hash = #{txHash}
+        LIMIT 1
+    </select>
+
+    <!-- 根据用户ID查询交易列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM transaction
+        WHERE user_id = #{userId}
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

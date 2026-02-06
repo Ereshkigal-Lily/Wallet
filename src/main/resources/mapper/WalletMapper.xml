@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.WalletMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.Wallet">
+        <id column="id" property="id"/>
+        <result column="address" property="address"/>
+        <result column="chain_type" property="chainType"/>
+        <result column="label" property="label"/>
+        <result column="is_watching" property="isWatching"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <!-- 基础列列表 -->
+    <sql id="Base_Column_List">
+        id, address, chain_type, label, is_watching, created_time, updated_time
+    </sql>
+
+    <!-- 根据地址和链类型查询 -->
+    <select id="selectByAddressAndChainType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wallet_address_config
+        WHERE address = #{address}
+        AND chain_type = #{chainType}
+        LIMIT 1
+    </select>
+
+</mapper>
+

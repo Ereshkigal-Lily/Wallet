@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ChainConfigMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.entity.po.ChainConfig">
+        <id column="id" property="id"/>
+        <result column="chain_type" property="chainType"/>
+        <result column="chain_name" property="chainName"/>
+        <result column="chain_id" property="chainId"/>
+        <result column="rpc_url" property="rpcUrl"/>
+        <result column="explorer_url" property="explorerUrl"/>
+        <result column="native_symbol" property="nativeSymbol"/>
+        <result column="decimals" property="decimals"/>
+        <result column="is_enabled" property="isEnabled"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, chain_type, chain_name, chain_id, rpc_url, explorer_url,
+        native_symbol, decimals, is_enabled, sort_order, created_time, updated_time
+    </sql>
+
+    <!-- 动态查询条件 -->
+    <sql id="base_condition_field">
+        <if test="query.id != null">
+            and id = #{query.id}
+        </if>
+        <if test="query.chainType != null and query.chainType != ''">
+            and chain_type = #{query.chainType}
+        </if>
+        <if test="query.chainName != null and query.chainName != ''">
+            and chain_name like concat('%', #{query.chainName}, '%')
+        </if>
+        <if test="query.chainId != null">
+            and chain_id = #{query.chainId}
+        </if>
+        <if test="query.nativeSymbol != null and query.nativeSymbol != ''">
+            and native_symbol = #{query.nativeSymbol}
+        </if>
+        <if test="query.isEnabled != null">
+            and is_enabled = #{query.isEnabled}
+        </if>
+        <if test="query.createdTimeStart != null">
+            and created_time &gt;= #{query.createdTimeStart}
+        </if>
+        <if test="query.createdTimeEnd != null">
+            and created_time &lt;= #{query.createdTimeEnd}
+        </if>
+    </sql>
+
+    <!-- 根据链类型查询 -->
+    <select id="selectByChainType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chain_config
+        WHERE chain_type = #{chainType}
+        AND is_enabled = 1
+    </select>
+
+    <!-- 查询所有启用的链 -->
+    <select id="selectEnabledChains" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM chain_config
+        WHERE is_enabled = 1
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <!-- 更新启用状态 -->
+    <update id="updateEnabled">
+        UPDATE chain_config
+        SET is_enabled = #{isEnabled},
+            updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>
+

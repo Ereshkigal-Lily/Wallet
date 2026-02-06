@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.DepositRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.entity.po.DepositRecord">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="chain_type" property="chainType" jdbcType="VARCHAR"/>
+        <result column="tx_hash" property="txHash" jdbcType="VARCHAR"/>
+        <result column="from_address" property="fromAddress" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="VARCHAR"/>
+        <result column="token_contract_address" property="tokenContractAddress" jdbcType="VARCHAR"/>
+        <result column="token_symbol" property="tokenSymbol" jdbcType="VARCHAR"/>
+        <result column="block_number" property="blockNumber" jdbcType="BIGINT"/>
+        <result column="block_timestamp" property="blockTimestamp" jdbcType="TIMESTAMP"/>
+        <result column="confirmations" property="confirmations" jdbcType="INTEGER"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="is_notified" property="isNotified" jdbcType="INTEGER"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, address, chain_type, tx_hash, from_address, amount, token_contract_address,
+        token_symbol, block_number, block_timestamp, confirmations, status, is_notified,
+        created_time, updated_time
+    </sql>
+
+    <!-- 根据交易哈希查询 -->
+    <select id="selectByTxHash" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM deposit_record
+        WHERE tx_hash = #{txHash}
+        LIMIT 1
+    </select>
+
+    <!-- 根据地址查询充值记录 -->
+    <select id="selectByAddress" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM deposit_record
+        WHERE address = #{address}
+        AND chain_type = #{chainType}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 查询待确认的充值记录 -->
+    <select id="selectPendingDeposits" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM deposit_record
+        WHERE status = 'PENDING'
+        <if test="chainType != null and chainType != ''">
+            AND chain_type = #{chainType}
+        </if>
+        ORDER BY block_number ASC
+    </select>
+
+    <!-- 更新确认数 -->
+    <update id="updateConfirmations">
+        UPDATE deposit_record
+        SET confirmations = #{confirmations},
+            status = #{status},
+            updated_time = NOW()
+        WHERE tx_hash = #{txHash}
+    </update>
+
+</mapper>
+
